@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace F16inkin\ORB\Auth\Config;
 
-use Engine\Exceptions\UnknownPropertyException;
+use F16inkin\ORB\Engine\Exceptions\UnknownPropertyException;
 
 class Configurator
 {

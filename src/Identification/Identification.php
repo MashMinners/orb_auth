@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace F16inkin\ORB\Auth\Identification;
 
-use Engine\Database\IConnector;
 use F16inkin\ORB\Auth\Account\Account;
 use F16inkin\ORB\Auth\Account\AccountFactory;
+use F16inkin\ORB\Engine\Database\IConnector;
 
 class Identification
 {

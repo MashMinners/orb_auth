@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace F16inkin\ORB\Auth\Authentication;
 
-use Engine\Database\IConnector;
-use Engine\DTO\StructuredResponse;
 use F16inkin\ORB\Auth\Config\Configurator;
 use F16inkin\ORB\Auth\Identification\Identification;
 use F16inkin\ORB\Auth\Services\SecretKeyService;
+use F16inkin\ORB\Engine\Database\IConnector;
+use F16inkin\ORB\Engine\DTO\StructuredResponse;
 
 /**
  * Этот класс не используется для проверки авторизации по JWT токенам, этим занимается класс AuthorizationMiddleware

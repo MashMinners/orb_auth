@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace F16inkin\ORB\Auth\Services;
 
-use Engine\Database\IConnector;
-use Engine\DTO\StructuredResponse;
 use F16inkin\ORB\Auth\Config\Configurator;
 use F16inkin\ORB\Auth\Config\JWTPayload;
+use F16inkin\ORB\Engine\Database\IConnector;
+use F16inkin\ORB\Engine\DTO\StructuredResponse;
 use Firebase\JWT\JWT;
 use Ramsey\Uuid\Uuid;
 
