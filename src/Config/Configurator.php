@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Engine\Auth\Config;
+namespace F16inkin\ORB\Auth\Config;
 
 use Engine\Exceptions\UnknownPropertyException;
 

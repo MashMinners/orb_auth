@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Engine\Auth\Services;
+namespace F16inkin\ORB\Auth\Services;
 
-use Engine\Auth\Account\Account;
-use Engine\Auth\Config\Configurator;
-use Engine\Auth\Config\JWTPayload;
 use Engine\Database\IConnector;
 use Engine\DTO\StructuredResponse;
+use F16inkin\ORB\Auth\Config\Configurator;
+use F16inkin\ORB\Auth\Config\JWTPayload;
 use Firebase\JWT\JWT;
 use Ramsey\Uuid\Uuid;
 
@@ -118,7 +117,7 @@ class TokenService
      * Первая часть записывается в открытое хранилище localStorage/sessionStorage
      * Вторая часть записывается в http only cookie.
      * На моменте авторизации в AuthorizationMiddleware они склеиваются в единый токен и дальше валидируются JWT классом
-     * @param Account $account
+     * @param string $account
      * @return string
      */
     public function generateAccessToken(string $account) {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Engine\Auth\Authorization;
+namespace F16inkin\ORB\Auth\Authorization;
 
 use Engine\Auth\Config\Configurator;
 use Engine\Auth\Services\SecretKeyService;

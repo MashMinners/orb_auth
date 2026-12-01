@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Engine\Auth\Authentication;
+namespace F16inkin\ORB\Auth\Authentication;
 
 use Engine\Auth\Services\SecretKeyService;
 use Engine\Database\IConnector;

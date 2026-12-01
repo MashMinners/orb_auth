@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Engine\Auth\Services;
+namespace F16inkin\ORB\Auth\Services;
 
-use Engine\Auth\Account\Account;
-use Engine\Auth\Config\Configurator;
+use F16inkin\ORB\Auth\Account\Account;
+use F16inkin\ORB\Auth\Config\Configurator;
 use Ramsey\Uuid\Uuid;
 
 class SecretKeyService
