@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace F16inkin\ORB\Auth\Authorization;
 
-use Engine\Auth\Config\Configurator;
-use Engine\Auth\Services\SecretKeyService;
+use F16inkin\ORB\Auth\Config\Configurator;
+use F16inkin\ORB\Auth\Services\SecretKeyService;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Laminas\Diactoros\Response\JsonResponse;
