@@ -2,24 +2,25 @@
 
 declare(strict_types=1);
 
-namespace ORB\Identification;
+namespace Engine\Auth\Identification;
 
+use Engine\Auth\Account\Account;
+use Engine\Auth\Account\AccountFactory;
 use Engine\Database\IConnector;
 
 class Identification
 {
-    private \PDO $db;
-
+    private $pdo;
     public function __construct(IConnector $connector){
-        $this->db = $connector::connect();
+        $this->pdo = $connector::connect();
     }
 
-    public function identify(string $accountName) : array|false {
-        $query = ("SELECT * FROM user_accounts WHERE user_account_name = :accountName");
-        $stmt = $this->db->prepare($query);
+    public function identify(string $accountName) : Account|false {
+        $query = ("SELECT * FROM user_accounts WHERE user_accounts_user_name = :accountName");
+        $stmt = $this->pdo->prepare($query);
         $stmt->execute(['accountName' => $accountName]);
         if ($stmt->rowCount() > 0) {
-            return $stmt->fetch();
+            return AccountFactory::create($stmt->fetch());
         }
         return false;
     }

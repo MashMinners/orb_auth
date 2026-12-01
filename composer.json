@@ -7,15 +7,20 @@
     "autoload": {
         "psr-4": {
             "ORB\\App\\": "src/App",
+            "ORB\\Account": "src/Account",
             "ORB\\Authentication\\": "src/Authentication",
             "ORB\\Authorization\\": "src/Authorization",
             "ORB\\Identification\\": "src/Identification",
-            "ORB\\Config\\": "src/Config"
+            "ORB\\Config\\": "src/Config",
+            "ORB\\Services": "src/Services"
         }
     },
     "require": {
         "f16inkin/orb-engine": "^1.0.0",
         "firebase/php-jwt": "^6.8",
-        "ext-pdo": "*"
+        "ext-pdo": "*",
+        "league/container": "^4.2",
+        "php-di/php-di": "^7.0",
+        "ext-sodium": "*"
     }
 }

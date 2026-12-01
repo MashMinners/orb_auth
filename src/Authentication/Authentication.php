@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ORB\Authentication;
+namespace Engine\Auth\Authentication;
 
+use Engine\Auth\Services\SecretKeyService;
 use Engine\Database\IConnector;
-use Firebase\JWT\JWT;
-use ORB\Config\Configurator;
-use ORB\Identification\Identification;
+use Engine\Auth\Config\Configurator;
+use Engine\Auth\Identification\Identification;
+use Engine\DTO\StructuredResponse;
 
 /**
  * Этот класс не используется для проверки авторизации по JWT токенам, этим занимается класс AuthorizationMiddleware
@@ -16,15 +17,14 @@ class Authentication
 {
     private \PDO $db;
 
-    public function __construct(IConnector $connector, private Identification $identification, private Configurator $configurator,){
+    public function __construct(IConnector $connector, private Identification $identification, private Configurator $configurator){
         $this->db = $connector::connect();
-        $this->configurator->configure();
     }
 
-    private function rehash(string $password, string $accountId, array $hashParams) : string {
-        $newHash = password_hash($password,$hashParams['algo'],$hashParams['options']);
+    private function rehash(string $password, string $accountId, string $algo, array $options) : string {
+        $newHash = password_hash($password, $algo, $options);
         //Обновить хаш в таблице БД
-        $query = ("UPDATE user_accounts SET user_account_password_hash = :newHash WHERE user_account_id = :accountId");
+        $query = ("UPDATE user_accounts SET user_accounts_password_hash = :newHash WHERE user_accounts_id = :accountId");
         $stmt = $this->db->prepare($query);
         $stmt->execute([
             'newHash' => $newHash,
@@ -33,80 +33,50 @@ class Authentication
         return $newHash;
     }
 
-    private function getSecretKey(array $credentials) : string {
-        $keyPath = $this->configurator->getKeysStorage().'/'.$credentials['user_account_id'];
-        $secretKey = file_get_contents($keyPath);
-        return $secretKey;
-    }
-
     /**
-     * При аутентификации будет создаваться для каждого пользователя свой секретный ключ
-     * @return void
-     */
-    private function setSecretKey(array $credentials) {
-        $permitted_chars = $this->configurator->getPermittedChars();
-        $key = str_shuffle($permitted_chars);
-        $keyPath = $this->configurator->getKeysStorage().'/'.$credentials['user_account_id'];
-        file_put_contents($keyPath, $key);
-    }
-
-    private function generateRefreshToken(string $accessToken) {
-        $this->configurator->getAlgorithm();
-        $refreshToken = abc();
-        return $refreshToken;
-    }
-
-    private function generateAccessToken(array $credentials) {
-        $payload = $this->configurator->getJWTPayload();
-        $payload['data'] = $credentials;
-        $key = $this->getSecretKey($credentials);
-        $accessToken = JWT::encode($payload, $key, 'HS256');
-        return $accessToken;
-    }
-
-    /**
-     * Используется для того, чтобы определить подошла ли пара логин и пароль для входа в систему
+     * Используется для того, чтобы определить, подошла ли пара логин и пароль для входа в систему
      * Далее там где метод был вызван происходят уже другие события:
      * либо это генерация токена, либо это создание сессии и запись данных в нее
+     * Токены метод не должен возвращать, все что он должен возвращать это true/false об том
+     * прошла ли аутентификация или нет на основе введеных данных и вернуть это в метод который
+     * иницировал запрос, там уже в том методе возвращать либо ответ, либо инициировать генерацию токенов
+     * или создавать сессию и записывать данные в нее и тд.
      * @param string $accountName
      * @param string $accountPassword
      * @param bool $hard
      * @return bool
      */
-    public function authinticate(string $accountName, string $accountPassword, bool $hard = false) : bool {
+    public function authenticate(Credentials $credentials) : StructuredResponse {
         //Проверяем наличие учетной записи
-        if ($credentials = $this->identification->identify($accountName)){
-            $passwordHash = $credentials['user_account_password_hash'];
-            $accountId = $credentials['user_account_id'];
+        if ($account = $this->identification->identify($credentials->userName)){
             //Проверяем пароль
-            if (password_verify($accountPassword, $passwordHash)){
-                $hashParams = $this->configurator->getPasswordHashParams();
-                if (password_needs_rehash($passwordHash, $hashParams['algo'],$hashParams['options'])){
-                    $credentials['user_account_password_hash'] = $this->rehash($accountPassword, $accountId, $hashParams);
+            if (password_verify($credentials->userPassword, $account->passwordHash)){
+                $hashParams = $this->configurator->passwordHashParams;
+                if (password_needs_rehash($account->passwordHash, $hashParams['algo'],$hashParams['options'])){
+                    $this->rehash($credentials->userPassword, $account->id, $hashParams['algo'], $hashParams['options']);
                 }
                 /**
-                 * Установим оригинальный секретный ключ для пользователя, при усиленной аутентификации
-                 * Тоесть каждый раз когда пользователь делает логин, генерируется на него случайный секретный ключ
-                 * Если украдут токены, пользователь вынужден будет заного войти в систему по окнчанию своего access token'a,
-                 * так как его refresh токен будет заменен злоумышленником, и если будет скомпроментирован секретный ключ
+                 * Установим оригинальный секретный ключ для пользователя, при усиленной аутентификации,
+                 * То есть каждый раз когда пользователь делает логин, генерируется на него случайный секретный ключ
+                 * Если украдут токены, пользователь вынужден будет заново войти в систему по окончанию своего access token'a,
+                 * так как его refresh токен будет заменен злоумышленником, и если будет скомпрометирован секретный ключ
                  * то:
-                 * 1) он будет скомпроментирован для одного пользователя
+                 * 1) он будет скомпрометирован для одного пользователя
                  * 2) он будет обновлен при первой же аутентификации
                  */
-                if ($hard){
-                    $this->setSecretKey($credentials);
+                if ($this->configurator->hard){
+                    (new SecretKeyService($this->configurator))->generateSecretKey($account);
                 }
-                return true;
                 /**
-                 * Токены метод не должен возвращать, все что он должен возвращать это true/false об том
-                 * прошла ли аутентификация или нет на основе введеных данных и вернуть это в метод который
-                 * иницировал запрос, там уже в том методе возвращать либо ответ, либо инициировать генерацию токенов
-                 * или создавать сессию и записывать данные в нее и тд.
+                 * Заменить StructuredResponse на JsonResponse?
+                 * Не думаю что это нужно, так как данное ДТО более удобно для работы внутри бизнес логики домена/модели
+                 * JsonResponse имеет смысл использовать в Middleware и Controllers
                  */
+                return new StructuredResponse(200, 'Пользователь аутентифицирован', $account);//
             }
-            return false;
+            return new StructuredResponse(401, 'Пароль не верен');
         }
-        return false;
+        return new StructuredResponse(404, 'Такой учетной записи не существует в системе');
     }
 
 }

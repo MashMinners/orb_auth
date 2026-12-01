@@ -2,40 +2,59 @@
 
 declare(strict_types=1);
 
-namespace ORB\Config;
+namespace Engine\Auth\Config;
+
+use Engine\Exceptions\UnknownPropertyException;
 
 class Configurator
 {
-    private array $data = [];
+    private string $keyStorage;
+    private string $secretKey;
+    private string $algorithm; //
+    private string $permittedChars;
+    private string $jwtHeaderAlgorithm;
+    private array $jwtPayload;
+    private array $passwordHashParams;
+    private array $refreshParams;
 
-    public function __construct(private string $folder, private string $file){}
-
-    public function getJWTPayload() : array {
-        return $this->data['jwtPayload'];
-    }
-
-    public function getKeysStorage() : string {
-        return $this->data['keysStorage'];
-    }
-
-    public function getPermittedChars() : string {
-        return $this->data['permittedChars'];
-    }
-
-    public function getPasswordHashParams() : array {
-        return $this->data['passwordHashParams'];
-    }
-
-    public function getAlgorithm() {
-        require_once $this->data['algorithm'].'.php';
-    }
-
-    public function configure() : bool|\Exception {
-        if (file_exists($this->folder.'/'.$this->file.'.php')){
-            $this->data = require $this->folder.'/'.$this->file.'.php';
-            return true;
+    public function __construct(private string $folder, private string $file, private bool $hard = false){
+        $file = $_SERVER['DOCUMENT_ROOT'].'/'.$folder.'/'.$file.'.php';
+        if (file_exists($file)){
+            $configs = require $file;
+            $this->keyStorage =  $configs['keysStorage'];
+            $this->secretKey = $configs['secretKey'];
+            $this->permittedChars = $configs['permittedChars'];
+            $this->jwtHeaderAlgorithm = $configs['jwtHeaderAlgorithm'];
+            $this->jwtPayload = $configs['jwtPayload'];
+            $this->passwordHashParams = $configs['passwordHashParams'];
+            $this->refreshParams = $configs['refreshParams'];
         }
-        throw new \Exception();
+    }
+
+    /**
+     * @param $name
+     * @return mixed
+     * @throws UnknownPropertyException
+     */
+    public function __get($name){
+        if (property_exists($this, $property = $name)){
+            return $this->$property;
+        }
+        throw new UnknownPropertyException("Свойство ".$property." не найдено в классе ".get_class($this));
+    }
+
+    /**
+     * @param $name
+     * @param $value
+     * @return void
+     * @throws UnknownPropertyException
+     */
+    public function __set($name, $value){
+        if (property_exists($this, $property = ($name))){
+            $this->$property = $value;
+        }else{
+            throw new UnknownPropertyException("Свойство ".$property." не найдено в классе ".get_class($this));
+        }
     }
 
 }
