@@ -17,8 +17,9 @@ class Configurator
     private array $passwordHashParams;
     private array $refreshParams;
 
-    public function __construct(private string $folder, private string $file, private bool $hard = false){
-        $file = $_SERVER['DOCUMENT_ROOT'].'/'.$folder.'/'.$file.'.php';
+    public function __construct(private string $folder, private string $file = ' auth', private bool $hard = false){
+        //$file = $_SERVER['DOCUMENT_ROOT'].'/'.$folder.'/'.$file.'.php';
+        $file = $folder.'/'.$file.'.php';
         if (file_exists($file)){
             $configs = require $file;
             $this->keyStorage =  $configs['keysStorage'];
