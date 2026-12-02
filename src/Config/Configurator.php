@@ -17,7 +17,7 @@ class Configurator
     private array $passwordHashParams;
     private array $refreshParams;
 
-    public function __construct(private string $folder, private string $file = ' auth', private bool $hard = false){
+    public function __construct(private string $folder, private string $file = 'auth', private bool $hard = false){
         //$file = $_SERVER['DOCUMENT_ROOT'].'/'.$folder.'/'.$file.'.php';
         $file = $folder.'/'.$file.'.php';
         if (file_exists($file)){
