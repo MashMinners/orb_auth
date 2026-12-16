@@ -20,7 +20,7 @@ class AccountFactory
         if ($accountData) {
             foreach ($accountData as $name => $value){
                 $field = self::formatField($name);
-                $account->$field = $value;
+                $account->$field = $value === null ? null : (string)$value;
             }
         }
         return $account;
