@@ -31,15 +31,91 @@
 
 ## Установка
 
+### 1. Проверка окружения
+
 ```bash
-composer install
+php -v          # PHP 8.4
+php -m          # должны присутствовать pdo, pdo_mysql, sodium, mbstring, simplexml
+composer --version
 ```
 
-Далее необходимо:
+### 2. Установка
 
-1. Описать подключение к БД в `configs/database.php` (используется `MySQLDbConnector`).
-2. Создать таблицы `user_accounts` (дамп — `user_accounts.sql`) и `refresh_tokens`.
-3. Настроить параметры модуля в `configs/auth.php` и `configs/dependencies.php`.
+```bash
+composer require f16inkin/orb-auth
+```
+
+### 3. Каталог секретных ключей
+
+В `hard`-режиме `SecretKeyService` сохраняет индивидуальные ключи в каталог `keysStorage` из `configs/auth.php` (по умолчанию — `$_SERVER['DOCUMENT_ROOT'].'/../storage/auth/keys'`). Каталог нужно создать заранее и дать веб-серверу права на запись:
+
+```bash
+mkdir -p "$DOCUMENT_ROOT/../storage/auth/keys"
+chmod 775 "$DOCUMENT_ROOT/../storage/auth/keys"
+```
+
+### 4. Подключение к БД — `configs/database.php`
+
+`MySQLDbConnector` читает `$_SERVER['DOCUMENT_ROOT'].'/../configs/database.php'`; файл должен возвращать массив с ключами `db_host`, `db_port`, `db_name`, `db_charset`, `db_user`, `db_pass`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+return [
+    'db_host'    => 'localhost',
+    'db_port'    => 3306,
+    'db_name'    => '',
+    'db_charset' => 'utf8mb4',
+    'db_user'    => 'root',
+    'db_pass'    => '',
+];
+```
+
+`configs/database.php` в репозиторий не входит — создайте его при развёртывании.
+
+### 5. Таблицы БД
+
+```sql
+CREATE TABLE user_accounts (
+    user_accounts_id            VARCHAR(36)  NOT NULL PRIMARY KEY,
+    user_accounts_user_name     VARCHAR(20)  NOT NULL,
+    user_accounts_password_hash VARCHAR(255) NOT NULL,
+    user_accounts_secret_key    VARCHAR(255) NOT NULL,
+    user_accounts_create_date   INT          NOT NULL,
+    user_accounts_update_date   INT          NULL
+) ENGINE = InnoDB;
+
+CREATE TABLE refresh_tokens (
+    refresh_tokens_token      VARCHAR(36) NOT NULL PRIMARY KEY,
+    refresh_tokens_account_id VARCHAR(36) NOT NULL,
+    refresh_tokens_created    INT         NOT NULL,
+    refresh_tokens_expires    INT         NOT NULL
+) ENGINE = InnoDB;
+```
+
+> Схема — ориентир, восстановленный по запросам `Identification`, `Authentication` и `TokenService` (колонки см. в разделе «Таблицы БД»); типы и длины полей можно скорректировать под проект.
+
+### 6. Точка входа и автозагрузка
+
+`Configurator` читает `configs/auth.php` относительно текущего рабочего каталога, поэтому в точке входа нужно перейти в корень проекта и подключить автозагрузку:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+const PROJECT_ROOT = __DIR__;
+chdir(PROJECT_ROOT);
+
+require PROJECT_ROOT.'/vendor/autoload.php';
+```
+
+### 7. Конфигурация модуля
+
+- `configs/auth.php` — параметры JWT, хеширования пароля, секретных ключей и refresh-токенов (см. таблицу ниже);
+- `configs/dependencies.php` — определения PHP-DI (см. ниже).
 
 ### Конфигурация `configs/auth.php`
 
