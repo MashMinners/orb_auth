@@ -15,8 +15,8 @@
         }
     },
     "require": {
-        "f16inkin/orb-engine": "^2.0.0",
-        "firebase/php-jwt": "^6.8",
+        "f16inkin/orb-engine": "^2.0.5",
+        "firebase/php-jwt": "^7.0",
         "ext-pdo": "*",
         "league/container": "^4.2",
         "php-di/php-di": "^7.0",
