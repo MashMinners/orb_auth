@@ -16,12 +16,16 @@
 
 ## Требования
 
-- PHP **8.2+** (`strict_types`, типизированные свойства);
-- MySQL 8 (доступ через PDO, `ext-pdo`);
-- `ext-sodium`;
+- PHP **8.4** (`strict_types`, типизированные свойства; проверено на 8.4.19, зависимости из `composer.lock` требуют не ниже 8.3);
+- MySQL 8 (доступ через PDO: `ext-pdo`, драйвер `pdo_mysql`);
+- расширения PHP:
+  - `ext-pdo`;
+  - `ext-sodium`;
+  - `ext-mbstring`;
+  - `ext-simplexml`.
 - зависимости из `composer.json`:
-  - `f16inkin/orb-engine` `^2.0.0`
-  - `firebase/php-jwt` `^6.8`
+  - `f16inkin/orb-engine` `^2.0.5` (транзитивно: `league/route` `^5.1`, `laminas/laminas-diactoros` `^3.10.0`, `laminas/laminas-httphandlerrunner` `^2.15.0`, `ramsey/uuid` `^4.7`, `tecnickcom/tcpdf` `^7.0.29`)
+  - `firebase/php-jwt` `^7.0`
   - `league/container` `^4.2`
   - `php-di/php-di` `^7.0`
 
