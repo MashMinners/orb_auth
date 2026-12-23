@@ -10,7 +10,7 @@ use F16inkin\ORB\Engine\Database\IConnector;
 
 class Identification
 {
-    private $pdo;
+    private \PDO $pdo;
     public function __construct(IConnector $connector){
         $this->pdo = $connector::connect();
     }

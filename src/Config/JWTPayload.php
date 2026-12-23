@@ -8,13 +8,13 @@ use F16inkin\ORB\Engine\Exceptions\UnknownPropertyException;
 
 class JWTPayload implements \JsonSerializable
 {
-    private string $iss; //Тот, кто выпустил токен (например, домен)
-    private string $sub; //Основной субъект (пользователь), к которому относится токен (например, идентификатор пользователя)
-    private string $aud; //Предполагаемые получатели/пользователи токена
-    private int $exp; //Метка времени Unix, когда истекает срок действия токена
-    private int $nbf; //Метка времени Unix, до которой токен недействителен
-    private int $iat; //Метка времени Unix, когда был создан токен
-    private string $jti; //Уникальный идентификатор токена, полезный для аннулирования
+    private ?string $iss = null; //Тот, кто выпустил токен (например, домен)
+    private ?string $sub = null; //Основной субъект (пользователь), к которому относится токен (например, идентификатор пользователя)
+    private ?string $aud = null; //Предполагаемые получатели/пользователи токена
+    private ?int $exp = null; //Метка времени Unix, когда истекает срок действия токена
+    private ?int $nbf = null; //Метка времени Unix, до которой токен недействителен
+    private ?int $iat = null; //Метка времени Unix, когда был создан токен
+    private ?string $jti = null; //Уникальный идентификатор токена, полезный для аннулирования
     private array $userData = [];
 
     public function __construct(array $payload){
@@ -48,7 +48,7 @@ class JWTPayload implements \JsonSerializable
         }
     }
 
-    public function setUserData($key, $value){
+    public function setUserData($key, $value) : void {
         $this->userData[$key] = $value;
     }
 

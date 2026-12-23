@@ -8,14 +8,14 @@ use F16inkin\ORB\Engine\Exceptions\UnknownPropertyException;
 
 class Configurator
 {
-    private string $keyStorage;
-    private string $secretKey;
-    private string $algorithm; //
-    private string $permittedChars;
-    private string $jwtHeaderAlgorithm;
-    private array $jwtPayload;
-    private array $passwordHashParams;
-    private array $refreshParams;
+    private ?string $keyStorage = null;
+    private ?string $secretKey = null;
+    private ?string $algorithm = null; //
+    private ?string $permittedChars = null;
+    private ?string $jwtHeaderAlgorithm = null;
+    private ?array $jwtPayload = null;
+    private ?array $passwordHashParams = null;
+    private ?array $refreshParams = null;
 
     public function __construct(private string $folder, private string $file = 'auth', private bool $hard = false){
         //$file = $_SERVER['DOCUMENT_ROOT'].'/'.$folder.'/'.$file.'.php';

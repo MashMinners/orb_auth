@@ -105,7 +105,7 @@ class TokenService
      * @param string $accessToken
      * @return string
      */
-    public function generateRefreshToken(string $account) {
+    public function generateRefreshToken(string $account) : string {
         $this->deleteRefreshToken($account);
         $token = Uuid::uuid4()->toString();
         $this->insertRefreshToken($token, $account);
@@ -120,7 +120,7 @@ class TokenService
      * @param string $account
      * @return string
      */
-    public function generateAccessToken(string $account) {
+    public function generateAccessToken(string $account) : string {
         $tokenId = Uuid::uuid4()->toString();
         /**
          * Сделать генерацию через фабрику, тогда можно создавать не базовый, а расширенный класс со своими полями и
@@ -136,7 +136,7 @@ class TokenService
         return $accessToken;
     }
 
-    public function refresh(string $token){
+    public function refresh(string $token) : StructuredResponse {
         if ($accountId = $this->validateRefreshToken($token)){
             if($accountId){
                 $accessToken = $this->generateAccessToken($accountId);

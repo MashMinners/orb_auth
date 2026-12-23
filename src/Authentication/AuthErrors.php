@@ -11,15 +11,15 @@ class AuthErrors implements \JsonSerializable
         'emptyFields' => []
     ];
 
-    public function incorrectCharacters(string $field) {
+    public function incorrectCharacters(string $field) : void {
         $this->_errors['incorrectCharacters'][] = $field;
     }
 
-    public function emptyField(string $field){
+    public function emptyField(string $field) : void {
         $this->_errors['emptyFields'][] = $field;
     }
 
-    public function hasErrors(){
+    public function hasErrors() : bool {
         if (!empty($this->_errors['incorrectCharacters']) OR !empty($this->_errors['emptyFields'])){
             return true;
         }

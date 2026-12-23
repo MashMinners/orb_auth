@@ -6,7 +6,7 @@ namespace F16inkin\ORB\Auth\Services;
 
 class CookieService
 {
-    public static function set(string $refreshToken, string $path, string $domain, bool $secure = false, bool $httpOnly = true, string $sameSite = 'Lax'){
+    public static function set(string $refreshToken, string $path, string $domain, bool $secure = false, bool $httpOnly = true, string $sameSite = 'Lax') : void {
         setcookie('refresh_token', $refreshToken, [
             'expires'  => time() + 60 * 60 * 24 * 14,  // 14 дней
             /**
